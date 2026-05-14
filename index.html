@@ -1,0 +1,668 @@
+import React, { useState } from 'react';
+import { Search, Home, Leaf, Bug, Droplets, Zap, ChevronRight, Clock, Thermometer, Droplet, TrendingUp, Calculator, AlertCircle } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button, Input, Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+
+export default function AgriculturalGuideApp() {
+  const [currentPage, setCurrentPage] = useState('home');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPlant, setSelectedPlant] = useState(null);
+  const [selectedDisease, setSelectedDisease] = useState(null);
+
+  // بيانات النباتات
+  const plants = [
+    {
+      id: 1,
+      name: 'الطماطم',
+      category: 'محاصيل خضرية',
+      image: 'https://placehold.co/300x200?text=الطماطم',
+      definition: 'النبات الطماطم من أهم محاصيل الخضر، وتتميز بقيمتها الغذائية العالية وسهولة زراعتها.',
+      plantingSchedule: 'مارس إلى مايو، سبتمبر إلى أكتوبر',
+      soil: 'تربة خصبة جيدة الصرف بدرجة حموضة 6-7',
+      irrigation: 'سقي منتظم كل 2-3 أيام، تجنب الإفراط في الري',
+      fertilization: 'سماد عضوي متوازن، اليوريا كل 3 أسابيع',
+      growthStages: ['الإنبات (7-10 أيام)', 'النمو الخضري (30 يوم)', 'الإزهار (20 يوم)', 'العقد والنضج (50 يوم)'],
+      commonProblems: ['اللفحة المبكرة', 'الذبول الفيوزاريومي', 'حشرات المن'],
+      yieldPerAcre: '25-30 طن',
+      harvestTime: '60-90 يوم من الزراعة'
+    },
+    {
+      id: 2,
+      name: 'الخيار',
+      category: 'محاصيل خضرية',
+      image: 'https://placehold.co/300x200?text=الخيار',
+      definition: 'نبات الخيار من محاصيل الخضر الصيفية الهامة، غني بالماء والألياف.',
+      plantingSchedule: 'مارس إلى يونيو، سبتمبر إلى أكتوبر',
+      soil: 'تربة طينية رملية خصبة بدرجة حموضة 6.5-7',
+      irrigation: 'سقي غزير في الصيف، كل يوم أو يومين',
+      fertilization: 'سماد نيتروجيني غزير كل أسبوعين',
+      growthStages: ['الإنبات (5-7 أيام)', 'النمو الخضري (25 يوم)', 'الإزهار والعقد (30 يوم)', 'الإنتاج (40 يوم)'],
+      commonProblems: ['الأمراض الفطرية', 'الحشرات الثاقبة', 'نقص العناصر'],
+      yieldPerAcre: '20-25 طن',
+      harvestTime: '50-70 يوم من الزراعة'
+    },
+    {
+      id: 3,
+      name: 'الورد',
+      category: 'نباتات زينة',
+      image: 'https://placehold.co/300x200?text=الورد',
+      definition: 'نبات الورد ملك الأزهار، يتميز بجماله وعطره الفواح ويستخدم في الزهريات والحدائق.',
+      plantingSchedule: 'أكتوبر إلى مارس',
+      soil: 'تربة غنية بالمادة العضوية وجيدة الصرف',
+      irrigation: 'سقي منتظم، تجنب البلل الزائد',
+      fertilization: 'سماد متخصص للورد كل 3 أسابيع',
+      growthStages: ['البراعم الورقية', 'نمو الأفرع', 'التزهير', 'النضج'],
+      commonProblems: ['البياض الدقيقي', 'البقع السوداء', 'حشرات الورد'],
+      yieldPerAcre: '50-60 ألف زهرة في الفدان',
+      harvestTime: 'طول السنة مع التركيز في الربيع والخريف'
+    }
+  ];
+
+  // بيانات الأمراض
+  const diseases = [
+    {
+      id: 1,
+      name: 'اللفحة المبكرة',
+      type: 'مرض فطري',
+      image: 'https://placehold.co/300x200?text=اللفحة+المبكرة',
+      affectedPlants: ['الطماطم', 'البطاطس'],
+      symptoms: 'بقع بنية مستديرة على الأوراق السفلية، تصاعد تدريجي للأعلى',
+      cause: 'فطر Alternaria solani ينتشر في الظروف الرطبة الدافئة',
+      treatment: 'رش بمبيد فطري (كبريتات النحاس)، إزالة الأوراق المصابة، تحسين التهوية'
+    },
+    {
+      id: 2,
+      name: 'البياض الدقيقي',
+      type: 'مرض فطري',
+      image: 'https://placehold.co/300x200?text=البياض+الدقيقي',
+      affectedPlants: ['الخيار', 'البطيخ', 'القرع', 'الورد'],
+      symptoms: 'طبقة بيضاء دقيقية على الأوراق والسيقان',
+      cause: 'عدة أنواع من الفطريات تنتشر في الجو الجاف والدافئ',
+      treatment: 'رش بالكبريت الميكروني أو مبيدات فطرية، تحسين التهوية، تقليل الرطوبة'
+    },
+    {
+      id: 3,
+      name: 'حشرات المن الأخضر',
+      type: 'حشرات',
+      image: 'https://placehold.co/300x200?text=حشرات+المن',
+      affectedPlants: ['الطماطم', 'الخيار', 'الورد', 'معظم النباتات'],
+      symptoms: 'حشرات صغيرة خضراء أو سوداء على الأوراق والسيقان، لزوجة على أسفل الأوراق',
+      cause: 'حشرات ماصة للعصارة النباتية تتكاثر بسرعة في الجو الدافئ',
+      treatment: 'رش بمبيد حشري، استخدام الماء والصابون، إطلاق الحشرات النافعة'
+    },
+    {
+      id: 4,
+      name: 'الذبول الفيوزاريومي',
+      type: 'مرض فطري',
+      image: 'https://placehold.co/300x200?text=الذبول+الفيوزاريومي',
+      affectedPlants: ['الطماطم', 'الشمام', 'الموز'],
+      symptoms: 'ذبول تدريجي للنبات، تغير لون الأوعية الناقلة للبني',
+      cause: 'فطر Fusarium يدخل من التربة عبر الجذور',
+      treatment: 'استخدام بذور سليمة، تطهير التربة، تجنب الإفراط في الري'
+    }
+  ];
+
+  // بيانات التقنيات الحديثة
+  const techniques = [
+    {
+      id: 1,
+      name: 'الزراعة المائية',
+      image: 'https://placehold.co/300x200?text=الزراعة+المائية',
+      description: 'نظام زراعة بدون تربة حيث تنمو النباتات في محاليل مائية مغذاة.',
+      advantages: ['توفير المياه بنسبة 90%', 'محاصيل طول السنة', 'إنتاجية عالية جداً', 'لا تربة ملوثة'],
+      disadvantages: ['تكاليف أولية عالية', 'تحتاج خبرة فنية', 'استهلاك كهرباء'],
+      bestFor: ['الخضروات الورقية', 'الطماطم', 'الخيار', 'الفراولة']
+    },
+    {
+      id: 2,
+      name: 'البيوت المحمية',
+      image: 'https://placehold.co/300x200?text=البيوت+المحمية',
+      description: 'منشآت مغطاة بمواد شفافة تحافظ على درجة الحرارة والرطوبة المناسبة.',
+      advantages: ['زراعة طول السنة', 'محاصيل عالية الجودة', 'حماية من الآفات', 'توفير المياه'],
+      disadvantages: ['تكاليف إنشاء عالية', 'تحتاج تهوية جيدة', 'معدات للتحكم المناخي'],
+      bestFor: ['الخضروات الموسمية', 'الورود', 'نباتات الزينة', 'الفراولة']
+    },
+    {
+      id: 3,
+      name: 'الري بالتنقيط',
+      image: 'https://placehold.co/300x200?text=الري+بالتنقيط',
+      description: 'نظام توصيل المياه مباشرة إلى جذور النباتات بكميات دقيقة ومنتظمة.',
+      advantages: ['توفير المياه بنسبة 60%', 'توفير الطاقة', 'توزيع مغذيات منتظمة', 'تقليل الأمراض'],
+      disadvantages: ['تكاليف أولية متوسطة', 'قد تحتاج صيانة', 'انسدادات ممكنة'],
+      bestFor: ['الفواكه', 'الخضروات', 'الحدائق', 'المناطق القاحلة']
+    }
+  ];
+
+  // بيانات الأدوات الذكية
+  const tools = [
+    {
+      id: 1,
+      name: 'حاسبة التسميد',
+      icon: 'calculator',
+      description: 'حساب كمية الأسمدة المناسبة بناءً على نوع النبات والمساحة'
+    },
+    {
+      id: 2,
+      name: 'جدول الري الذكي',
+      icon: 'droplets',
+      description: 'تحديد مواعيد الري ومقدار المياه حسب النبات والموسم والطقس'
+    },
+    {
+      id: 3,
+      name: 'التنبيهات الزراعية',
+      icon: 'alert',
+      description: 'تنبيهات تلقائية عن مواعيد الخدمة ومكافحة الآفات والأمراض'
+    }
+  ];
+
+  const handlePlantSelect = (plant) => {
+    setSelectedPlant(plant);
+    setCurrentPage('plantDetails');
+  };
+
+  const handleDiseaseSelect = (disease) => {
+    setSelectedDisease(disease);
+    setCurrentPage('diseaseDetails');
+  };
+
+  const filteredPlants = plants.filter(p =>
+    p.name.includes(searchQuery) || p.category.includes(searchQuery)
+  );
+
+  // الصفحة الرئيسية
+  const HomePage = () => (
+    <div className="space-y-8">
+      {/* البحث */}
+      <div className="relative">
+        <Search className="absolute right-3 top-3 text-emerald-600" size={20} />
+        <Input
+          placeholder="ابحث عن نبات أو مرض أو تقنية..."
+          className="pr-10 py-6 text-lg bg-white border-emerald-200"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          dir="rtl"
+        />
+      </div>
+
+      {/* التصنيفات */}
+      <div>
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">الفئات الرئيسية</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {[
+            { name: 'محاصيل خضرية', icon: '🥬', page: 'plants', category: 'محاصيل خضرية' },
+            { name: 'نباتات زينة', icon: '🌹', page: 'plants', category: 'نباتات زينة' },
+            { name: 'الأمراض', icon: '🦠', page: 'diseases', category: null },
+            { name: 'تقنيات حديثة', icon: '⚙️', page: 'techniques', category: null },
+            { name: 'أدوات ذكية', icon: '🔧', page: 'tools', category: null }
+          ].map((cat, idx) => (
+            <div
+              key={idx}
+              onClick={() => {
+                if (cat.page === 'plants') {
+                  setCurrentPage('plants');
+                  setSearchQuery('');
+                } else {
+                  setCurrentPage(cat.page);
+                }
+              }}
+              className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-4 cursor-pointer hover:shadow-lg transition-all hover:scale-105"
+            >
+              <div className="text-4xl mb-2">{cat.icon}</div>
+              <p className="text-sm font-semibold text-emerald-900">{cat.name}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* نموذج سريع */}
+      <Card className="bg-gradient-to-r from-emerald-500 to-emerald-600 border-0 text-white">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Leaf size={24} />
+            نصيحة اليوم
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>الري الصحيح هو أساس الزراعة الناجحة. تأكد من أن التربة رطبة وليست منديّة. قم بالسقي في الصباح الباكر أو في المساء لتقليل التبخر.</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // صفحة النباتات
+  const PlantsPage = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold text-gray-800">النباتات</h2>
+        <Button variant="outline" onClick={() => setCurrentPage('home')} className="border-emerald-600 text-emerald-600">
+          العودة للرئيسية
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredPlants.length > 0 ? (
+          filteredPlants.map((plant) => (
+            <Card key={plant.id} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handlePlantSelect(plant)}>
+              <img src={plant.image} alt={plant.name} className="w-full h-48 object-cover" />
+              <CardHeader>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="text-emerald-700">{plant.name}</CardTitle>
+                    <CardDescription>{plant.category}</CardDescription>
+                  </div>
+                  <Badge className="bg-emerald-100 text-emerald-800">{plant.harvestTime}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 mb-4">{plant.definition}</p>
+                <Button className="w-full bg-emerald-600 hover:bg-emerald-700" size="sm">
+                  عرض التفاصيل <ChevronRight size={16} className="mr-2" />
+                </Button>
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          <div className="col-span-full text-center py-8">
+            <p className="text-gray-500">لم نجد نتائج للبحث</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // صفحة تفاصيل النبات
+  const PlantDetailsPage = () => (
+    <div className="space-y-6">
+      <Button variant="outline" onClick={() => setCurrentPage('plants')} className="border-emerald-600 text-emerald-600">
+        ← العودة للنباتات
+      </Button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* الصورة والمعلومات الأساسية */}
+        <div className="lg:col-span-2">
+          <img src={selectedPlant.image} alt={selectedPlant.name} className="w-full h-96 object-cover rounded-lg shadow-lg mb-6" />
+          
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="text-3xl text-emerald-700">{selectedPlant.name}</CardTitle>
+              <CardDescription className="text-lg">{selectedPlant.category}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h4 className="font-semibold text-gray-800 mb-2">التعريف</h4>
+                <p className="text-gray-600">{selectedPlant.definition}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* التفاصيل التفصيلية */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Clock size={20} className="text-emerald-600" />
+                  مواعيد الزراعة
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedPlant.plantingSchedule}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Thermometer size={20} className="text-emerald-600" />
+                  التربة
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedPlant.soil}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Droplet size={20} className="text-emerald-600" />
+                  الري
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedPlant.irrigation}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <TrendingUp size={20} className="text-emerald-600" />
+                  التسميد
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedPlant.fertilization}</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* القائمة الجانبية */}
+        <div className="space-y-6">
+          <Card className="bg-emerald-50 border-emerald-200">
+            <CardHeader>
+              <CardTitle className="text-lg text-emerald-900">معلومات الحصاد</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div>
+                <p className="text-sm text-gray-600">وقت الحصاد</p>
+                <p className="font-semibold text-emerald-700">{selectedPlant.harvestTime}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600">الإنتاجية في الفدان</p>
+                <p className="font-semibold text-emerald-700">{selectedPlant.yieldPerAcre}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">مراحل النمو</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {selectedPlant.growthStages.map((stage, idx) => (
+                  <div key={idx} className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm flex-shrink-0">
+                      {idx + 1}
+                    </div>
+                    <p className="text-sm text-gray-700 pt-1">{stage}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">المشاكل الشائعة</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {selectedPlant.commonProblems.map((problem, idx) => (
+                  <Badge key={idx} variant="outline" className="block text-center py-2 border-orange-200 text-orange-800 bg-orange-50">
+                    {problem}
+                  </Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+
+  // صفحة الأمراض
+  const DiseasesPage = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold text-gray-800">الأمراض والآفات</h2>
+        <Button variant="outline" onClick={() => setCurrentPage('home')} className="border-emerald-600 text-emerald-600">
+          العودة للرئيسية
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {diseases.map((disease) => (
+          <Card key={disease.id} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleDiseaseSelect(disease)}>
+            <img src={disease.image} alt={disease.name} className="w-full h-48 object-cover" />
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <CardTitle className="text-red-700">{disease.name}</CardTitle>
+                <Badge className="bg-red-100 text-red-800">{disease.type}</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-2">يؤثر على: {disease.affectedPlants.join('، ')}</p>
+              <Button className="w-full bg-red-600 hover:bg-red-700" size="sm">
+                عرض التفاصيل <ChevronRight size={16} className="mr-2" />
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  // صفحة تفاصيل المرض
+  const DiseaseDetailsPage = () => (
+    <div className="space-y-6">
+      <Button variant="outline" onClick={() => setCurrentPage('diseases')} className="border-red-600 text-red-600">
+        ← العودة للأمراض
+      </Button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <img src={selectedDisease.image} alt={selectedDisease.name} className="w-full h-96 object-cover rounded-lg shadow-lg mb-6" />
+          
+          <Card className="mb-6 border-red-200">
+            <CardHeader>
+              <CardTitle className="text-3xl text-red-700">{selectedDisease.name}</CardTitle>
+              <CardDescription className="text-lg">نوع المرض: {selectedDisease.type}</CardDescription>
+            </CardHeader>
+          </Card>
+
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">الأعراض</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedDisease.symptoms}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">السبب</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedDisease.cause}</p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-green-200 bg-green-50">
+              <CardHeader>
+                <CardTitle className="text-lg text-green-800">العلاج</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-700">{selectedDisease.treatment}</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">النباتات المتأثرة</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {selectedDisease.affectedPlants.map((plant, idx) => (
+                  <Badge key={idx} className="block text-center py-2 bg-red-100 text-red-800">
+                    {plant}
+                  </Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+
+  // صفحة التقنيات الحديثة
+  const TechniquesPage = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold text-gray-800">التقنيات الحديثة</h2>
+        <Button variant="outline" onClick={() => setCurrentPage('home')} className="border-emerald-600 text-emerald-600">
+          العودة للرئيسية
+        </Button>
+      </div>
+
+      <div className="space-y-6">
+        {techniques.map((tech) => (
+          <Card key={tech.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
+              <img src={tech.image} alt={tech.name} className="rounded-lg h-48 object-cover md:h-auto" />
+              
+              <div className="md:col-span-2">
+                <h3 className="text-2xl font-bold text-emerald-700 mb-3">{tech.name}</h3>
+                <p className="text-gray-700 mb-4">{tech.description}</p>
+
+                <Tabs defaultValue="advantages" className="w-full">
+                  <TabsList className="bg-emerald-100">
+                    <TabsTrigger value="advantages" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white">المميزات</TabsTrigger>
+                    <TabsTrigger value="disadvantages" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white">التحديات</TabsTrigger>
+                    <TabsTrigger value="suitable" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white">الأنسب لـ</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="advantages" className="space-y-2 mt-4">
+                    {tech.advantages.map((adv, idx) => (
+                      <div key={idx} className="flex items-start gap-2">
+                        <div className="text-green-600 mt-1">✓</div>
+                        <p className="text-gray-700">{adv}</p>
+                      </div>
+                    ))}
+                  </TabsContent>
+
+                  <TabsContent value="disadvantages" className="space-y-2 mt-4">
+                    {tech.disadvantages.map((dis, idx) => (
+                      <div key={idx} className="flex items-start gap-2">
+                        <div className="text-orange-600 mt-1">⚠</div>
+                        <p className="text-gray-700">{dis}</p>
+                      </div>
+                    ))}
+                  </TabsContent>
+
+                  <TabsContent value="suitable" className="space-y-2 mt-4">
+                    {tech.bestFor.map((item, idx) => (
+                      <Badge key={idx} className="block text-center py-2 bg-emerald-100 text-emerald-800 mr-2">
+                        {item}
+                      </Badge>
+                    ))}
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  // صفحة الأدوات الذكية
+  const ToolsPage = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold text-gray-800">الأدوات الذكية</h2>
+        <Button variant="outline" onClick={() => setCurrentPage('home')} className="border-emerald-600 text-emerald-600">
+          العودة للرئيسية
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {tools.map((tool) => (
+          <Card key={tool.id} className="hover:shadow-lg transition-shadow cursor-pointer hover:border-emerald-400">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-emerald-700">
+                {tool.id === 1 && <Calculator size={24} />}
+                {tool.id === 2 && <Droplets size={24} />}
+                {tool.id === 3 && <AlertCircle size={24} />}
+                {tool.name}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-4">{tool.description}</p>
+              <Button className="w-full bg-emerald-600 hover:bg-emerald-700">استخدم الأداة</Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* أداة حاسبة التسميد */}
+      <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-300 mt-8">
+        <CardHeader>
+          <CardTitle className="text-2xl text-emerald-900">حاسبة التسميد السريعة</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-emerald-900 mb-2">نوع النبات</label>
+              <select className="w-full p-2 border border-emerald-300 rounded-lg">
+                <option>اختر نبات</option>
+                <option>الطماطم</option>
+                <option>الخيار</option>
+                <option>الورد</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-emerald-900 mb-2">المساحة (م²)</label>
+              <input type="number" placeholder="أدخل المساحة" className="w-full p-2 border border-emerald-300 rounded-lg" />
+            </div>
+            <div className="md:col-span-2">
+              <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2">
+                احسب كمية السماد المناسبة
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-gradient-to-b from-emerald-50 to-white">
+      {/* الرأس */}
+      <header className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentPage('home')}>
+              <Leaf size={32} className="animate-pulse" />
+              <h1 className="text-3xl font-bold">المرشد الزراعي الذكي</h1>
+            </div>
+            <nav className="hidden md:flex gap-6">
+              <button onClick={() => setCurrentPage('home')} className="hover:text-emerald-100 transition">الرئيسية</button>
+              <button onClick={() => setCurrentPage('plants')} className="hover:text-emerald-100 transition">النباتات</button>
+              <button onClick={() => setCurrentPage('diseases')} className="hover:text-emerald-100 transition">الأمراض</button>
+              <button onClick={() => setCurrentPage('techniques')} className="hover:text-emerald-100 transition">التقنيات</button>
+              <button onClick={() => setCurrentPage('tools')} className="hover:text-emerald-100 transition">الأدوات</button>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      {/* المحتوى الرئيسي */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {currentPage === 'home' && <HomePage />}
+        {currentPage === 'plants' && <PlantsPage />}
+        {currentPage === 'plantDetails' && selectedPlant && <PlantDetailsPage />}
+        {currentPage === 'diseases' && <DiseasesPage />}
+        {currentPage === 'diseaseDetails' && selectedDisease && <DiseaseDetailsPage />}
+        {currentPage === 'techniques' && <TechniquesPage />}
+        {currentPage === 'tools' && <ToolsPage />}
+      </main>
+
+      {/* الفوتر */}
+      <footer className="bg-emerald-900 text-white mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <p>© 2024 المرشد الزراعي الذكي - جميع الحقوق محفوظة</p>
+            <p className="text-emerald-200 mt-2">دليلك الشامل للزراعة الحديثة والمستدامة</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
